@@ -87,7 +87,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       setOtpTarget(cred.user.email || '');
       setNotice('Google account verified. Complete your profile or OTP check below.');
     } catch (err: any) {
-      setError(err?.message || 'Sign-in failed. Please allow the sign-in popup and try again.');
+      if (err?.code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(
+          `Domain "${host}" must be added to Firebase Console -> Authentication -> Settings -> Authorized domains (project gen-lang-client-0324602727) before Google Sign-In works.`
+        );
+      } else {
+        setError(err?.message || 'Sign-in failed. Please allow the sign-in popup and try again.');
+      }
     } finally {
       setLoading(false);
     }

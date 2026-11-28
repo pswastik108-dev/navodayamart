@@ -47,9 +47,10 @@ import { SellerDashboardPage } from './pages/SellerDashboardPage.tsx';
 import { OwnerDashboardPage } from './pages/OwnerDashboardPage.tsx';
 import { HelpDeskPage } from './pages/HelpDeskPage.tsx';
 import { InfoPages } from './pages/InfoPages.tsx';
+import { applyDynamicSeo, pathToRoute, routeToPath } from './lib/seo.ts';
 
 function MainApp() {
-  const [page, setPage] = useState<PageRoute>('home');
+  const [page, setPage] = useState<PageRoute>(() => pathToRoute(window.location.pathname).page);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
@@ -166,8 +167,44 @@ function MainApp() {
     };
   }, [firebaseUser?.uid, profile?.role, isOwner]);
 
-  const navigate = (next: PageRoute) => {
+  // Resolve direct /product/<id> URLs and browser back/forward navigation
+  useEffect(() => {
+    const parsed = pathToRoute(window.location.pathname);
+    if (parsed.page === 'product-detail' && parsed.productId) {
+      const match = products.find((p) => p.id === parsed.productId);
+      if (match) setSelectedProduct(match);
+    }
+  }, [products]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = pathToRoute(window.location.pathname);
+      setPage(parsed.page);
+      if (parsed.page === 'product-detail' && parsed.productId) {
+        const match = products.find((p) => p.id === parsed.productId);
+        if (match) setSelectedProduct(match);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [products]);
+
+  // Apply dynamic SEO title, meta tags, canonical URL, and Schema.org JSON-LD
+  useEffect(() => {
+    applyDynamicSeo({
+      page,
+      selectedProduct,
+      products,
+      searchQuery,
+    });
+  }, [page, selectedProduct, products, searchQuery]);
+
+  const navigate = (next: PageRoute, productForPath?: Product | null) => {
     setPage(next);
+    const targetPath = routeToPath(next, (productForPath ?? selectedProduct)?.id);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -276,7 +313,7 @@ function MainApp() {
             onNavigate={navigate}
             onSelectProduct={(p) => {
               setSelectedProduct(p);
-              navigate('product-detail');
+              navigate('product-detail', p);
             }}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
@@ -333,7 +370,7 @@ function MainApp() {
             onNavigate={navigate}
             onSelectProduct={(p) => {
               setSelectedProduct(p);
-              navigate('product-detail');
+              navigate('product-detail', p);
             }}
             onAddToCart={handleAddToCart}
             onToggleWishlist={handleToggleWishlist}

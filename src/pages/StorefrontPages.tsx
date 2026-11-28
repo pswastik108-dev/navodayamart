@@ -353,6 +353,51 @@ export const StorefrontPages: React.FC<StorefrontProps> = ({
             </div>
           </div>
         </section>
+
+        {/* Section 4: Campus Shopping Guide & FAQ (Aligned with FAQPage Schema) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="border-t border-slate-200 pt-10 space-y-6">
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-slate-500">Frequently Asked Questions</p>
+              <h2 className="font-display text-2xl font-bold text-slate-900">
+                JNV Campus Ordering, Uniforms &amp; Payment Guide
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                <h3 className="font-display text-base font-semibold text-slate-900">
+                  What items are available on NAVODAYA MART?
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Shop JNV boys and girls school dresses, navy winter blazers, Aravali, Nilgiri,
+                  Shivalik, and Udaigiri house t-shirts, Class 10 &amp; 12 NCERT academic books,
+                  practical notebooks, geometry boxes, pens, colour pencils, almonds, cashews,
+                  golden raisins, and fruit juices.
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                <h3 className="font-display text-base font-semibold text-slate-900">
+                  How do Online UPI and Cash on Delivery work?
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Checkout supports Cash on Delivery (COD) and direct UPI payment to 7001830925@fam
+                  with a scannable QR code. Enter your 12-digit UTR reference so the owner can
+                  verify and confirm payment before dispatch.
+                </p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+                <h3 className="font-display text-base font-semibold text-slate-900">
+                  How can local sellers join NAVODAYA MART?
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Open Seller Corner to register your storefront, upload product images, specify
+                  sizes, stock, delivery rates, and discounts, and manage live order fulfillment and
+                  Help Desk messages.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     );
   }

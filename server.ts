@@ -109,10 +109,89 @@ async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) 
   }
 }
 
+import { SEED_PRODUCTS } from './src/data/seedCatalog.ts';
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
+
+  // Allow requests from the authorized Netlify production domain, Cloud Run preview URLs, and localhost
+  const ALLOWED_ORIGINS = new Set<string>([
+    'https://navodayamart.netlify.app',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+  ]);
+  if (process.env.APP_URL) {
+    ALLOWED_ORIGINS.add(process.env.APP_URL.replace(/\/+$/, ''));
+  }
+
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (
+      origin &&
+      (ALLOWED_ORIGINS.has(origin) ||
+        /^https:\/\/[a-z0-9-]+-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/i.test(origin) ||
+        /^https:\/\/navodayamart\.netlify\.app$/i.test(origin))
+    ) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+    }
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '1mb' }));
+
+  // Google Search Console HTML verification
+  app.get('/google556bd4b1aa874639.html', (_req, res) => {
+    res.type('text/html').send('google-site-verification: google556bd4b1aa874639.html\n');
+  });
+
+  // Dynamic robots.txt
+  app.get('/robots.txt', (req, res) => {
+    const baseUrl = (process.env.PUBLIC_SITE_URL || process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    res.type('text/plain').send(
+      `User-agent: *\nAllow: /\nDisallow: /owner-dashboard\n\nSitemap: ${baseUrl}/sitemap.xml\n`
+    );
+  });
+
+  // Dynamic XML Sitemap covering all storefront routes and products
+  app.get('/sitemap.xml', (req, res) => {
+    const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    const today = new Date().toISOString().slice(0, 10);
+    const staticPages = [
+      { path: '/', priority: '1.0', changefreq: 'daily' },
+      { path: '/products', priority: '0.95', changefreq: 'daily' },
+      { path: '/categories', priority: '0.9', changefreq: 'weekly' },
+      { path: '/about', priority: '0.7', changefreq: 'monthly' },
+      { path: '/contact', priority: '0.7', changefreq: 'monthly' },
+      { path: '/help-desk', priority: '0.6', changefreq: 'weekly' },
+      { path: '/order-tracking', priority: '0.6', changefreq: 'weekly' },
+      { path: '/privacy', priority: '0.4', changefreq: 'yearly' },
+      { path: '/terms', priority: '0.4', changefreq: 'yearly' },
+    ];
+    const productUrls = SEED_PRODUCTS.map((p) => ({
+      path: `/product/${encodeURIComponent(p.id)}`,
+      priority: '0.85',
+      changefreq: 'weekly',
+    }));
+
+    const urlsXml = [...staticPages, ...productUrls]
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${baseUrl}${u.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join('\n');
+
+    res.type('application/xml').send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>\n`
+    );
+  });
 
   // Public integration capabilities check (never returns secret values)
   app.get('/api/capabilities', (_req, res) => {
