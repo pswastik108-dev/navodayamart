@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and verified role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["customer", "seller"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "otpVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "accountStatus", "otpVerified", "createdAt", "updatedAt"]
+    },
+    "SellerStore": {
+      "title": "SellerStore",
+      "description": "Public seller storefront metadata.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "city": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "isVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "ownerUid", "storeName", "status", "isVerified", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "name", "slug", "sortOrder"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Public product catalog item without private buying costs or profit margins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "images": { "type": "array" },
+        "sizes": { "type": "array" },
+        "keywords": { "type": "array" },
+        "stock": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["percent", "fixed"] },
+        "discountValue": { "type": "number" },
+        "finalPrice": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "deliveryEstimate": { "type": "string", "maxLength": 80 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "isAvailable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sellerId", "sellerName", "name", "description", "category", "images", "sizes", "stock", "sellingPrice", "discountType", "discountValue", "finalPrice", "deliveryCharge", "deliveryEstimate", "approvalStatus", "isAvailable", "createdAt", "updatedAt"]
+    },
+    "ProductFinancial": {
+      "title": "ProductFinancial",
+      "description": "Private seller buying cost and estimated profit visible only to the seller and owner.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "buyingPrice": { "type": "number" },
+        "estimatedProfit": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sellerId", "buyingPrice", "estimatedProfit", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Customer saved delivery address.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "mobile": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "houseStreet": { "type": "string", "maxLength": 200 },
+        "areaPostOffice": { "type": "string", "maxLength": 160 },
+        "cityDistrict": { "type": "string", "maxLength": 120 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pinCode": { "type": "string", "maxLength": 12 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "instructions": { "type": "string", "maxLength": 300 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "fullName", "mobile", "email", "houseStreet", "areaPostOffice", "cityDistrict", "state", "pinCode", "isDefault", "createdAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Customer shopping cart line item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "image": { "type": "string", "maxLength": 1024 },
+        "size": { "type": "string", "maxLength": 40 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "sellingPrice": { "type": "number" },
+        "finalPrice": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "quantity": { "type": "number" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "name", "size", "sellerId", "sellerName", "sellingPrice", "finalPrice", "discountAmount", "deliveryCharge", "quantity", "addedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Customer wishlist entry.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "addedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer multi-vendor order with tracking and payment state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "sellerIds": { "type": "array" },
+        "items": { "type": "array" },
+        "shippingAddress": { "type": "object" },
+        "originalAmount": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "deliveryCharges": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalPayable": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["COD", "UPI", "RAZORPAY"] },
+        "paymentStatus": { "type": "string", "enum": ["cod_pending", "verification_pending", "paid", "failed", "refunded"] },
+        "utrReference": { "type": "string", "maxLength": 120 },
+        "gatewayOrderId": { "type": "string", "maxLength": 120 },
+        "gatewayPaymentId": { "type": "string", "maxLength": 120 },
+        "orderStatus": { "type": "string", "enum": ["Order Placed", "Accepted", "Processing", "Packed", "Shipped / Out for Delivery", "Delivered", "Cancelled"] },
+        "statusHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerId", "customerName", "customerEmail", "customerPhone", "sellerIds", "items", "shippingAddress", "originalAmount", "discountTotal", "subtotal", "deliveryCharges", "taxAmount", "totalPayable", "paymentMethod", "paymentStatus", "orderStatus", "statusHistory", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment transaction record for verification and ledger tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["COD", "UPI", "RAZORPAY"] },
+        "status": { "type": "string", "enum": ["cod_pending", "verification_pending", "paid", "failed", "refunded"] },
+        "utrReference": { "type": "string", "maxLength": 120 },
+        "gatewayOrderId": { "type": "string", "maxLength": 120 },
+        "gatewayPaymentId": { "type": "string", "maxLength": 120 },
+        "verifiedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNumber", "customerId", "amount", "method", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time notification for customer, seller, or owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "recipientRole": { "type": "string", "enum": ["customer", "seller", "owner"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["order", "payment", "support", "system"] },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "recipientRole", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Help desk conversation thread connecting customer, seller, and owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "complaintStatus": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastSenderRole": { "type": "string", "enum": ["customer", "seller", "owner"] },
+        "unreadByCustomer": { "type": "boolean" },
+        "unreadBySeller": { "type": "boolean" },
+        "unreadByOwner": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerId", "customerName", "sellerId", "sellerName", "subject", "complaintStatus", "lastMessage", "lastSenderRole", "unreadByCustomer", "unreadBySeller", "unreadByOwner", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message within a Help Desk conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "convId": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "senderRole": { "type": "string", "enum": ["customer", "seller", "owner"] },
+        "text": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "convId", "senderUid", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Owner-controlled store configuration, delivery rates, tax, and UPI details.",
+      "type": "object",
+      "properties": {
+        "defaultDeliveryCharge": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "taxPercentage": { "type": "number" },
+        "upiId": { "type": "string", "maxLength": 80 },
+        "storeNotice": { "type": "string", "maxLength": 300 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "supportPhone": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultDeliveryCharge", "freeDeliveryThreshold", "taxPercentage", "upiId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and verified role (owner restricted)."
+    },
+    "/users/{uid}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Saved delivery addresses for a user."
+    },
+    "/users/{uid}/cart/{cartItemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Shopping cart items for a user."
+    },
+    "/users/{uid}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Wishlist items for a user."
+    },
+    "/sellers/{sellerId}": {
+      "schema": { "$ref": "#/entities/SellerStore" },
+      "description": "Public seller store profiles."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public product listings."
+    },
+    "/products/{productId}/privateFinancials/{docId}": {
+      "schema": { "$ref": "#/entities/ProductFinancial" },
+      "description": "Private buying cost and profit data visible only to seller and owner."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Placed customer orders."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment and transaction verification records."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Real-time notifications for customers, sellers, and owner."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Help Desk conversation threads."
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a Help Desk conversation."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration."
+    }
+  }
+}

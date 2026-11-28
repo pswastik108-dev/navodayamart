@@ -1,0 +1,8 @@
+{
+  "name": "NAVODAYA MART",
+  "description": "Multi-vendor campus e-commerce platform for Jawahar Navodaya Vidyalaya, Dakshin Dinajpur offering school uniforms, academic books, stationery, house t-shirts, and nutrition.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
